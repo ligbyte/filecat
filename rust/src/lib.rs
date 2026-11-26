@@ -5,11 +5,12 @@ use std::ptr;
 use serde::{Deserialize, Serialize};
 use serde_json;
 use local_ip_address::local_ip;
-use actix_web::{App, HttpServer, Responder, dev::ServerHandle};
-use actix_files;
+use actix_web::{web, App, HttpServer, Responder, dev::ServerHandle};
 use once_cell::sync::Lazy;
 use std::sync::Mutex;
 use std::thread;
+
+mod browse;
 
 static SERVER_HANDLE: Lazy<Mutex<Option<ServerHandle>>> = Lazy::new(|| Mutex::new(None));
 static CURRENT_PATH: Lazy<Mutex<String>> = Lazy::new(|| Mutex::new("F:/apk".to_string()));
@@ -319,10 +320,11 @@ pub extern "C" fn start_static_server(path: *const c_char) -> *mut c_char {
     thread::spawn(move || {
         let sys = actix_rt::System::new();
         sys.block_on(async {
-            let server = HttpServer::new(move || {
-                let p = CURRENT_PATH.lock().unwrap().clone();
+            let server = HttpServer::new(|| {
+                let root = CURRENT_PATH.lock().unwrap().clone();
                 App::new()
-                    .service(actix_files::Files::new("/file", &p).show_files_listing())
+                    .app_data(web::Data::new(root))
+                    .configure(browse::mount)
             })
             .bind(("0.0.0.0", 9202));
 
