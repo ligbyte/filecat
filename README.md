@@ -6,9 +6,9 @@
   <p>Filecat</p>
 </div>
 
-[![Filecat UI](images/main_ui.png)](https://github.com/ligbyte/filecat)
+[![Filecat UI](Filecat.png)](https://github.com/ligbyte/filecat)
 
-
+[![Filecat UI](Filecat1.png)](https://github.com/ligbyte/filecat)
 ## Getting Started
 
 ```shell
